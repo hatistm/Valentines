@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be my valentine?</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom, #ffe6f0, #ffcce0); /* pink gradient */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Intro overlay */
+        #intro {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ff4d88; /* dark pink overlay */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        #intro h1, #intro p {
+            color: #ffffff;
+            margin: 10px;
+        }
+
+        #intro h1 {
+            font-size: 48px; /* big text for mobile */
+        }
+
+        #intro p {
+            font-size: 28px;
+        }
+
+        /* Pingu image */
+        img {
+            width: 280px;
+            max-width: 80%;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        h1.main-title {
+            font-size: 28px;
+            color: #ff4d88;
+            padding: 0 20px;
+        }
+
+        .buttons {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 70%;
+            max-width: 300px;
+        }
+
+        button {
+            padding: 15px;
+            font-size: 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #yesBtn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        #noBtn {
+            background-color: #ff4d4d;
+            color: white;
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            color: #444;
+            margin-top: 15px;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: fall linear infinite;
+            opacity: 0.8;
+            z-index: 1000;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(110vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Intro overlay -->
+    <div id="intro">
+        <h1 id="line1"></h1>
+        <p id="line2"></p>
+    </div>
+
+    <!-- Original Valentine content -->
+    <img src="https://www.nicepng.com/png/detail/178-1787040_lien-direct-pingu-the-penguin.png" alt="Pingu">
+    <h1 class="main-title">Will you be my valentine?</h1>
+
+    <div class="buttons">
+        <button id="yesBtn" onclick="clickYes()">Yes</button>
+        <button id="noBtn" onclick="clickNo()">No</button>
+    </div>
+
+    <div class="disclaimer">(if you press no, consequences will occur)</div>
+
+    <script>
+        // Typing effect for intro
+        const line1Text = "Hi, my name is Ahmed";
+        const line2Text = "I have something to ask you";
+        const line1 = document.getElementById("line1");
+        const line2 = document.getElementById("line2");
+
+        let i = 0;
+        let j = 0;
+
+        function typeLine1() {
+            if (i < line1Text.length) {
+                line1.innerHTML += line1Text.charAt(i);
+                i++;
+                setTimeout(typeLine1, 100);
+            } else {
+                setTimeout(typeLine2, 300);
+            }
+        }
+
+        function typeLine2() {
+            if (j < line2Text.length) {
+                line2.innerHTML += line2Text.charAt(j);
+                j++;
+                setTimeout(typeLine2, 100);
+            } else {
+                setTimeout(fadeIntro, 800);
+            }
+        }
+
+        function fadeIntro() {
+            const intro = document.getElementById('intro');
+            intro.style.transition = "opacity 1.5s ease";
+            intro.style.opacity = 0;
+            setTimeout(() => { intro.remove(); }, 1500);
+        }
+
+        window.addEventListener('load', typeLine1);
+
+        // Original Yes/No logic
+        let noClicks = 0;
+        const maxClicks = 5;
+        let confettiInterval;
+
+        function clickNo() {
+            noClicks++;
+            const yesBtn = document.getElementById("yesBtn");
+            const noBtn = document.getElementById("noBtn");
+
+            let scaleAmount = 1 + noClicks * 0.2;
+            if (scaleAmount > 2) scaleAmount = 2;
+            yesBtn.style.transform = "scale(" + scaleAmount + ")";
+
+            let opacity = 1 - (noClicks / maxClicks);
+            if (opacity <= 0) noBtn.remove();
+            else noBtn.style.opacity = opacity;
+        }
+
+        function clickYes() {
+            document.body.innerHTML = `
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;">
+                    <h1 style="color:#ff4d88;font-size:28px;text-align:center;">
+                        Thank you, King, I appreciate it. Hope you enjoy the experience.
+                    </h1>
+                </div>
+            `;
+            confettiInterval = setInterval(launchConfetti, 200);
+        }
+
+        function launchConfetti() {
+            const confetti = document.createElement("div");
+            confetti.className = "confetti";
+            confetti.style.left = Math.random() * window.innerWidth + "px";
+            confetti.style.backgroundColor = getRandomColor();
+            confetti.style.animationDuration = 2 + Math.random() * 3 + "s";
+            confetti.style.width = 6 + Math.random() * 8 + "px";
+            confetti.style.height = 6 + Math.random() * 8 + "px";
+            document.body.appendChild(confetti);
+
+            setTimeout(() => confetti.remove(), 5000);
+        }
+
+        function getRandomColor() {
+            const colors = ["#ff4d88","#ffcc66","#66ccff","#ff6666","#66ff99"];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+    </script>
+
+</body>
+</html>
+
